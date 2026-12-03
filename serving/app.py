@@ -39,12 +39,14 @@ app = FastAPI(
 
 
 def rule_based_fallback(tx: TransactionRequest) -> tuple[float, bool]:
-    """
-    Graceful degradation heuristic if ML inference fails or times out.
-    Flags high-value transactions during unusual hours (00:00 - 05:00).
-    """
-    hour = (tx.Time // 3600) % 24
-    high_risk = (tx.Amount > 2500.0) or (tx.Amount > 1000.0 and 0 <= hour <= 5)
+    """Graceful degradation heuristic if ML inference fails."""
+    unusual_hour = tx.transaction_hour <= 5 or tx.transaction_hour >= 23
+    high_risk = (
+        tx.amount > 2500.0
+        or (tx.amount > 1000.0 and unusual_hour)
+        or tx.location_mismatch == 1
+        or tx.foreign_transaction == 1
+    )
     return (0.85, True) if high_risk else (0.05, False)
 
 
@@ -66,7 +68,6 @@ def predict_fraud(tx: TransactionRequest):
             raise RuntimeError("ML model unavailable")
 
         row = tx.model_dump()
-        row["Hour_of_Day"] = (row["Time"] // 3600) % 24
         df = pd.DataFrame([{col: row[col] for col in FEATURE_COLS}])
 
         prob = float(MODEL_STATE["pipeline"].predict_proba(df)[0, 1])

@@ -3,11 +3,12 @@ import numpy as np
 import pandas as pd
 from fastapi.testclient import TestClient
 from serving.app import app
+from src.data_pipeline import DATA_PATH
 
 
 def run_benchmark(n_requests: int = 1000):
-    df = pd.read_csv("data/creditcard.csv").tail(n_requests)
-    records = df.drop(columns=["Class"]).to_dict(orient="records")
+    df = pd.read_csv(DATA_PATH).tail(n_requests)
+    records = df.drop(columns=["is_fraud", "transaction_id"]).to_dict(orient="records")
 
     latencies_ms = []
     with TestClient(app) as client:

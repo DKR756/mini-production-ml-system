@@ -9,7 +9,7 @@ from sklearn.metrics import (
     f1_score,
     confusion_matrix,
 )
-from src.data_pipeline import load_and_split_data
+from src.data_pipeline import DATA_PATH, load_and_split_data
 
 
 def calculate_psi(expected_bins: list, actual_series: np.ndarray) -> float:
@@ -25,7 +25,7 @@ def calculate_psi(expected_bins: list, actual_series: np.ndarray) -> float:
 
 
 def main():
-    _, _, _, _, X_test, y_test = load_and_split_data("data/creditcard.csv")
+    _, _, _, _, X_test, y_test = load_and_split_data(DATA_PATH)
 
     prod_pipe = joblib.load("artifacts/fraud_pipeline.joblib")
     baseline_pipe = joblib.load("artifacts/baseline_pipeline.joblib")
@@ -49,10 +49,15 @@ def main():
         print(f"F1-Score : {f1_score(y_test, preds):.4f}")
         print(f"Confusion Matrix:\n{cm}")
 
-    psi_amount = calculate_psi(meta["amount_deciles"], X_test["Amount"].values)
-    psi_v14 = calculate_psi(meta["v14_deciles"], X_test["V14"].values)
+    psi_amount = calculate_psi(meta["amount_deciles"], X_test["amount"].values)
+    psi_trust = calculate_psi(
+        meta["device_trust_deciles"], X_test["device_trust_score"].values
+    )
     print(f"\n=== Feature Drift Check (Train vs Test) ===")
-    print(f"PSI (Amount): {psi_amount:.4f} | PSI (V14): {psi_v14:.4f}")
+    print(
+        f"PSI (Amount): {psi_amount:.4f} | "
+        f"PSI (Device Trust): {psi_trust:.4f}"
+    )
 
 
 if __name__ == "__main__":

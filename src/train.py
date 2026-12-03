@@ -7,7 +7,12 @@ from sklearn.metrics import average_precision_score, precision_recall_curve
 from sklearn.pipeline import Pipeline
 import lightgbm as lgb
 
-from src.data_pipeline import load_and_split_data, build_preprocessor, FEATURE_COLS
+from src.data_pipeline import (
+    DATA_PATH,
+    load_and_split_data,
+    build_preprocessor,
+    FEATURE_COLS,
+)
 
 ARTIFACTS_DIR = Path("artifacts")
 ARTIFACTS_DIR.mkdir(exist_ok=True)
@@ -28,9 +33,7 @@ def find_optimal_threshold(y_true, y_probs, min_precision: float = 0.80) -> floa
 
 
 def main():
-    X_train, y_train, X_val, y_val, X_test, y_test = load_and_split_data(
-        "data/creditcard.csv"
-    )
+    X_train, y_train, X_val, y_val, X_test, y_test = load_and_split_data(DATA_PATH)
 
     # 1. Baseline Model: Class-Weighted Logistic Regression
     baseline_pipe = Pipeline(
@@ -87,8 +90,10 @@ def main():
         "feature_cols": FEATURE_COLS,
         "val_pr_auc": float(val_pr_auc_prod),
         "baseline_val_pr_auc": float(val_pr_auc_base),
-        "amount_deciles": np.quantile(X_train["Amount"], np.linspace(0, 1, 11)).tolist(),
-        "v14_deciles": np.quantile(X_train["V14"], np.linspace(0, 1, 11)).tolist(),
+        "amount_deciles": np.quantile(X_train["amount"], np.linspace(0, 1, 11)).tolist(),
+        "device_trust_deciles": np.quantile(
+            X_train["device_trust_score"], np.linspace(0, 1, 11)
+        ).tolist(),
     }
     with open(ARTIFACTS_DIR / "model_metadata.json", "w") as f:
         json.dump(ref_stats, f, indent=2)

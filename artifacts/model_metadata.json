@@ -1,0 +1,41 @@
+{
+  "threshold": 0.005509056176353885,
+  "feature_cols": [
+    "amount",
+    "transaction_hour",
+    "foreign_transaction",
+    "location_mismatch",
+    "device_trust_score",
+    "velocity_last_24h",
+    "cardholder_age",
+    "merchant_category"
+  ],
+  "val_pr_auc": 1.0,
+  "baseline_val_pr_auc": 0.5524438423188097,
+  "amount_deciles": [
+    0.0,
+    17.84200000000001,
+    39.072,
+    62.997,
+    90.482,
+    123.44,
+    163.174,
+    213.31800000000004,
+    290.4620000000001,
+    411.0580000000002,
+    1471.04
+  ],
+  "device_trust_deciles": [
+    25.0,
+    32.0,
+    39.0,
+    47.0,
+    54.0,
+    61.0,
+    69.0,
+    76.0,
+    84.0,
+    92.0,
+    99.0
+  ]
+}

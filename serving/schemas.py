@@ -5,36 +5,14 @@ import math
 
 class TransactionRequest(BaseModel):
     transaction_id: str = Field(..., min_length=1, max_length=64, examples=["TXN_998123"])
-    Time: float = Field(..., ge=0, description="Seconds elapsed since first transaction")
-    Amount: float = Field(..., ge=0, le=1_000_000, description="Transaction amount in USD")
-    V1: float
-    V2: float
-    V3: float
-    V4: float
-    V5: float
-    V6: float
-    V7: float
-    V8: float
-    V9: float
-    V10: float
-    V11: float
-    V12: float
-    V13: float
-    V14: float
-    V15: float
-    V16: float
-    V17: float
-    V18: float
-    V19: float
-    V20: float
-    V21: float
-    V22: float
-    V23: float
-    V24: float
-    V25: float
-    V26: float
-    V27: float
-    V28: float
+    amount: float = Field(..., ge=0, le=1_000_000)
+    transaction_hour: int = Field(..., ge=0, le=23)
+    merchant_category: str = Field(..., min_length=1)
+    foreign_transaction: int = Field(..., ge=0, le=1)
+    location_mismatch: int = Field(..., ge=0, le=1)
+    device_trust_score: int = Field(..., ge=0, le=100)
+    velocity_last_24h: int = Field(..., ge=0)
+    cardholder_age: int = Field(..., ge=0, le=120)
 
     @field_validator("*")
     @classmethod

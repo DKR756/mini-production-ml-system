@@ -1,26 +1,33 @@
 import pandas as pd
-import numpy as np
 from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import RobustScaler
+from sklearn.preprocessing import RobustScaler, OneHotEncoder
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 
-FEATURE_COLS = [f"V{i}" for i in range(1, 29)] + ["Amount", "Hour_of_Day"]
-TARGET_COL = "Class"
+DATA_PATH = "data/credit_card_data.csv"
+NUMERIC_COLS = [
+    "amount",
+    "transaction_hour",
+    "foreign_transaction",
+    "location_mismatch",
+    "device_trust_score",
+    "velocity_last_24h",
+    "cardholder_age",
+]
+CATEGORICAL_COLS = ["merchant_category"]
+FEATURE_COLS = NUMERIC_COLS + CATEGORICAL_COLS
+TARGET_COL = "is_fraud"
 
 
 def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Stateless row-level feature transformations (safe from data leakage)."""
-    out = df.copy()
-    # Convert elapsed seconds to cyclical hour of day (0-23)
-    out["Hour_of_Day"] = (out["Time"] // 3600) % 24
-    return out
+    """Return the dataset with its feature columns unchanged."""
+    return df.copy()
 
 
 def load_and_split_data(csv_path: str):
-    """Loads raw dataset and performs a strict chronological 70/15/15 split."""
+    """Loads the fraud dataset and performs a deterministic 70/15/15 split."""
     df = pd.read_csv(csv_path)
-    df = df.sort_values("Time").reset_index(drop=True)
+    df = df.sort_values("transaction_id").reset_index(drop=True)
     df = engineer_features(df)
 
     n = len(df)
@@ -39,21 +46,22 @@ def load_and_split_data(csv_path: str):
 
 
 def build_preprocessor() -> ColumnTransformer:
-    """
-    Fits strictly on X_train. Uses SimpleImputer for missing-value resilience
-    and RobustScaler on Amount/Hour_of_Day to handle extreme transaction outliers.
-    """
-    num_pipeline = Pipeline(
+    numeric_pipeline = Pipeline(
         steps=[
             ("imputer", SimpleImputer(strategy="median")),
             ("scaler", RobustScaler()),
         ]
     )
-
-    preprocessor = ColumnTransformer(
+    categorical_pipeline = Pipeline(
+        steps=[
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("onehot", OneHotEncoder(handle_unknown="ignore")),
+        ]
+    )
+    return ColumnTransformer(
         transformers=[
-            ("num", num_pipeline, FEATURE_COLS),
+            ("num", numeric_pipeline, NUMERIC_COLS),
+            ("cat", categorical_pipeline, CATEGORICAL_COLS),
         ],
         remainder="drop",
     )
-    return preprocessor

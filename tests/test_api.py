@@ -3,9 +3,14 @@ from serving.app import app, MODEL_STATE
 
 SAMPLE_VALID_TX = {
     "transaction_id": "TXN_TEST_001",
-    "Time": 45000.0,
-    "Amount": 125.50,
-    **{f"V{i}": 0.05 * i for i in range(1, 29)},
+    "amount": 125.50,
+    "transaction_hour": 12,
+    "merchant_category": "Grocery",
+    "foreign_transaction": 0,
+    "location_mismatch": 0,
+    "device_trust_score": 75,
+    "velocity_last_24h": 2,
+    "cardholder_age": 40,
 }
 
 
@@ -19,7 +24,7 @@ def test_valid_prediction():
 
 
 def test_malformed_payload_rejected():
-    bad_payload = {**SAMPLE_VALID_TX, "Amount": -50.0}  # Negative amount violates ge=0
+    bad_payload = {**SAMPLE_VALID_TX, "amount": -50.0}
     with TestClient(app) as client:
         resp = client.post("/predict", json=bad_payload)
         assert resp.status_code == 422
